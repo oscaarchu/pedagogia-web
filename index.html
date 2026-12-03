@@ -27,6 +27,47 @@
   .team{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:24px}.member{background:white;border:1px solid var(--line);border-radius:18px;padding:20px 16px;text-align:center;box-shadow:var(--shadow)}.member img,.member .initials{width:118px;height:118px;border-radius:50%;object-fit:cover;display:block;margin:0 auto 12px;border:3px solid var(--mint2)}.member .initials{display:grid;place-items:center;background:var(--mint);color:var(--ink);font:700 2rem Georgia,serif}.member h3{font:1.15rem/1.2 Georgia,serif;margin:0 0 4px}.member p{margin:0;color:var(--muted);font-size:.88rem}
     @media(max-width:800px){.team{grid-template-columns:1fr 1fr}}
   main p,main li,main .callout,footer p{text-align:justify;-webkit-hyphens:auto;hyphens:auto}.member p,.member h3{text-align:center;hyphens:manual}
+  
+    /* ---- Interaccions ---- */
+    #progress{position:fixed;top:0;left:0;height:3px;width:100%;background:var(--coral);transform-origin:0 50%;transform:scaleX(0);z-index:50}
+    nav a.active{color:var(--ink);box-shadow:inset 0 -2px 0 var(--coral)}
+    .js .reveal{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}
+    .js .reveal.in{opacity:1;transform:none}
+    h1 .mag{display:inline-block;transition:transform .25s cubic-bezier(.2,.8,.2,1);will-change:transform}
+    h1 .w{display:inline-block;white-space:nowrap}
+    .hero-art canvas{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+    .tilt{transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s;transform-style:preserve-3d;will-change:transform;position:relative}
+    .tilt .glare{position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .35s;background:radial-gradient(circle at var(--gx,50%) var(--gy,50%),#ffffff38,transparent 60%)}
+    .tilt:hover .glare{opacity:1}
+    .tilt:hover{box-shadow:0 22px 48px #173d3622}
+    .stats{display:flex;gap:26px;margin-top:26px;flex-wrap:wrap}
+    .stat b{display:block;font:700 2.2rem/1 Georgia,serif;color:var(--ink)}
+    .stat span{font:800 .68rem system-ui;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+    #totop{position:fixed;right:22px;bottom:22px;width:46px;height:46px;border-radius:50%;border:0;background:var(--ink);color:#fff;font-size:1.2rem;cursor:pointer;box-shadow:var(--shadow);opacity:0;transform:translateY(12px) scale(.9);pointer-events:none;transition:.3s;z-index:40}
+    #totop.on{opacity:1;transform:none;pointer-events:auto}
+    #totop:hover{background:var(--coral)}
+    .quiz{background:white;border:1px solid var(--line);border-radius:22px;padding:28px;box-shadow:var(--shadow);max-width:760px;margin:0 auto}
+    .quiz-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+    .quiz-bar{flex:1;height:6px;border-radius:9px;background:var(--mint);overflow:hidden}
+    .quiz-bar i{display:block;height:100%;width:0;background:var(--coral);transition:width .4s}
+    .quiz-count{font:800 .72rem system-ui;letter-spacing:.1em;color:var(--muted)}
+    .quiz h3{font:1.4rem/1.3 Georgia,serif;margin:6px 0 18px;text-align:left}
+    .quiz .opts{display:grid;gap:10px}
+    .quiz .opt{all:unset;box-sizing:border-box;cursor:pointer;padding:14px 18px;border:1.5px solid var(--line);border-radius:14px;background:var(--paper);font:500 .98rem/1.4 system-ui,sans-serif;color:var(--ink);transition:transform .15s,border-color .2s,background .2s}
+    .quiz .opt:hover:not([disabled]){border-color:var(--ink);transform:translateX(4px)}
+    .quiz .opt:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+    .quiz .opt.ok{background:#dff3e4;border-color:#3f9b62}
+    .quiz .opt.ko{background:#fbe3dc;border-color:var(--coral);animation:shake .35s}
+    .quiz .opt[disabled]{cursor:default}
+    .quiz .why{margin:16px 0 0;padding:14px 16px;border-radius:14px;background:var(--mint);font-size:.95rem;display:none}
+    .quiz .why.on{display:block;animation:pop .35s}
+    .quiz .next{margin-top:18px}
+    .quiz-end{text-align:center}.quiz-end h3{text-align:center}.quiz-end p{text-align:center}
+    .quiz-score{font:700 3.4rem/1 Georgia,serif;color:var(--coral);margin:8px 0}
+    @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+    @keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+    #confetti{position:fixed;inset:0;pointer-events:none;z-index:60}
+    @media (prefers-reduced-motion:reduce){.js .reveal{opacity:1;transform:none;transition:none}.tilt,h1 .mag{transition:none!important;transform:none!important}#progress{display:none}}
   </style>
 </head>
 <body>
@@ -43,6 +84,7 @@
         <p>Un recurs per a estudiants de CAFE que volen comprendre i aplicar la <strong>pedagogia esportiva</strong>. Connectem conceptes i principis didàctics amb situacions pràctiques per ajudar-te a dissenyar experiències d’activitat física més educatives, inclusives i significatives.</p>
         <div class="actions"><a class="btn" href="#mapa">Comença el recorregut ↓</a><a class="btn alt" href="#tasques">Ves a les activitats</a></div>
         <div class="meta-strip"><span class="pill">Conceptes clau</span><span class="pill">Activitats aplicades</span><span class="pill">Recursos en català</span></div>
+        <div class="stats" aria-label="Xifres del recurs"><div class="stat"><b data-count="6">6</b><span>valors</span></div><div class="stat"><b data-count="9">9</b><span>models pedagògics</span></div><div class="stat" id="stat-treballs"><b data-count="27">27</b><span>treballs en PDF</span></div></div>
       </div><div class="hero-art" role="img" aria-label="Il·lustració abstracta que representa l’aprenentatge"><div class="note"><small>Una pregunta per començar</small>Com dissenyem experiències perquè tothom pugui aprendre i participar?</div></div></div>
     </section>
 
@@ -56,6 +98,7 @@
         <a class="card" href="#valors" style="text-decoration:none"><span class="tag">05 · Valors</span><h3>Els valors a l’EF</h3><p>Respecte, cooperació, esforç, autonomia, joc net i igualtat, i què vol dir que l’esport «tingui valors».</p></a>
         <a class="card" href="#models" style="text-decoration:none"><span class="tag">06 · Models</span><h3>Models pedagògics</h3><p>De l’Educació Esportiva a l’aprenentatge cooperatiu, el contracte, l’autoconstrucció de materials, l’aprenentatge basat en problemes i en projectes, l’Aprenentatge-Servei i la gamificació.</p></a>
         <a class="card" href="#projectes" style="text-decoration:none"><span class="tag">07 · Valors en acció</span><h3>Projectes amb valors</h3><p>Dos exemples de com portar el respecte i la participació a l’esport escolar.</p></a>
+        <a class="card" href="#quiz" style="text-decoration:none"><span class="tag">08 · Autoavaluació</span><h3>Posa’t a prova</h3><p>Un qüestionari interactiu per comprovar què has après.</p></a>
       </div>
     </div></section>
 
@@ -191,6 +234,11 @@
       <div class="callout"><strong>Per què presentem aquests dos projectes?</strong>La pàgina 25 del document de referència inclou Juga Verd Play i Valors en Acció entre les experiències catalanes d’educació en valors a l’esport escolar. Els expliquem plegats perquè permeten observar estratègies relacionades però diferents: Juga Verd Play integra els valors en el sistema de puntuació i implica diversos agents; Valors en Acció destaca i reconeix comportaments positius mitjançant la targeta verda. Així, es poden comparar exemples pràctics de com fer visibles els valors en una competició.</div>
     </div></section>
 
+    <section id="quiz"><div class="wrap">
+      <div class="section-head"><div><div class="eyebrow">08 · Autoavaluació</div><h2 class="section-title">Posa’t a prova</h2></div><p class="section-intro">Sis preguntes ràpides sobre el que has llegit al web. Cada resposta inclou una breu explicació.</p></div>
+      <div class="quiz" id="quizbox" aria-live="polite"><noscript><p>Activa JavaScript per fer el qüestionari.</p></noscript></div>
+    </div></section>
+
     <section class="tinted" id="fonts"><div class="wrap">
       <div class="section-head"><div><div class="eyebrow">Autoria, propòsit i transparència</div><h2 class="section-title">Qui som, per què i fonts</h2></div><p class="section-intro">Els continguts s’han sintetitzat a partir dels materials de curs i de les tasques compartides. Les interpretacions i propostes pràctiques es presenten com a material d’estudi.</p></div>
       <div class="mini-title">L’equip</div>
@@ -213,5 +261,128 @@
     </div></section>
   </main>
   <footer><div class="wrap foot"><span>© 2026 · Pedagogia esportiva per a estudiants de CAFE</span><span>Una eina per connectar formació i pràctica professional</span></div></footer>
+<div id="progress" aria-hidden="true"></div>
+  <button id="totop" type="button" aria-label="Torna a dalt">↑</button>
+  <canvas id="confetti" aria-hidden="true"></canvas>
+  <script>
+  (function(){
+    var doc=document.documentElement; doc.classList.add('js');
+    var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var fine=window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    var $=function(q,c){return (c||document).querySelector(q)}, $$=function(q,c){return Array.prototype.slice.call((c||document).querySelectorAll(q))};
+
+    /* Barra de progrés, botó amunt i menú actiu */
+    var bar=$('#progress'), top=$('#totop'), links=$$('nav a');
+    var targets=links.map(function(a){return $(a.getAttribute('href'))});
+    function onScroll(){
+      var h=doc.scrollHeight-innerHeight, y=scrollY;
+      bar.style.transform='scaleX('+(h>0?y/h:0)+')';
+      top.classList.toggle('on',y>900);
+      var cur=-1; targets.forEach(function(t,i){ if(t && t.getBoundingClientRect().top<innerHeight*.35) cur=i; });
+      if(cur>=0){ var t=targets[cur], next=t; } 
+      links.forEach(function(a,i){a.classList.toggle('active',i===cur && targets[i].getBoundingClientRect().bottom>80)});
+    }
+    addEventListener('scroll',onScroll,{passive:true}); onScroll();
+    top.addEventListener('click',function(){scrollTo({top:0,behavior:reduce?'auto':'smooth'})});
+
+    /* Aparició en fer scroll */
+    var groups=['.grid','.split','.concept-flow','.task-grid','.work-grid','.team','.sources','.steps','.chips'];
+    var items=[];
+    groups.forEach(function(g){ $$(g).forEach(function(box){ Array.prototype.forEach.call(box.children,function(el,i){ el.classList.add('reveal'); el.style.setProperty('--d',Math.min(i,6)*0.07+'s'); items.push(el); }); }); });
+    $$('.section-head, .callout, section > .wrap > details, #quizbox').forEach(function(el){ if(!el.classList.contains('reveal')){el.classList.add('reveal'); items.push(el);} });
+    if('IntersectionObserver' in window && !reduce){
+      var io=new IntersectionObserver(function(es){es.forEach(function(e){ if(e.isIntersecting){e.target.classList.add('in'); io.unobserve(e.target);} })},{rootMargin:'0px 0px -8% 0px',threshold:.08});
+      items.forEach(function(el){io.observe(el)});
+    } else items.forEach(function(el){el.classList.add('in')});
+
+    /* Comptadors */
+    var cnt=$$('[data-count]');
+    function count(el){ var n=+el.dataset.count, t0=null; if(reduce){el.textContent=n;return;}
+      function step(t){ if(!t0)t0=t; var k=Math.min(1,(t-t0)/1100); el.textContent=Math.round(n*(1-Math.pow(1-k,3))); if(k<1) requestAnimationFrame(step); }
+      el.textContent='0'; requestAnimationFrame(step); }
+    if('IntersectionObserver' in window){ var io2=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){count(e.target);io2.unobserve(e.target);}})}); cnt.forEach(function(c){io2.observe(c)}); }
+
+    /* Lletres magnètiques al títol */
+    var h1=$('h1');
+    if(h1 && fine && !reduce){
+      var words=h1.textContent.trim().split(/\s+/);
+      h1.setAttribute('aria-label',h1.textContent.trim());
+      h1.innerHTML=words.map(function(w){return '<span class="w" aria-hidden="true">'+w.split('').map(function(ch){return '<span class="mag">'+ch+'</span>'}).join('')+'</span>'}).join(' ');
+      var mags=$$('.mag',h1), raf=0, mx=-1e4, my=-1e4;
+      function mag(){ raf=0; mags.forEach(function(m){ var r=m.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2, dx=cx-mx, dy=cy-my, d=Math.hypot(dx,dy), R=110;
+        if(d<R){ var f=(1-d/R)*16; m.style.transform='translate('+(dx/d*f).toFixed(1)+'px,'+(dy/d*f).toFixed(1)+'px) rotate('+(dx/d*f*.6).toFixed(1)+'deg)'; } else m.style.transform=''; }); }
+      h1.addEventListener('mousemove',function(e){mx=e.clientX;my=e.clientY; if(!raf) raf=requestAnimationFrame(mag);});
+      h1.addEventListener('mouseleave',function(){mx=my=-1e4; mags.forEach(function(m){m.style.transform=''});});
+    }
+
+    /* Núvol de punts a la il·lustració */
+    var art=$('.hero-art');
+    if(art && !reduce){
+      var cv=document.createElement('canvas'); art.prepend(cv); var ctx=cv.getContext('2d'), dpr=Math.min(2,devicePixelRatio||1), W=0, H=0, pts=[], pm={x:-999,y:-999};
+      function size(){ var r=art.getBoundingClientRect(); W=r.width; H=r.height; cv.width=W*dpr; cv.height=H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
+        pts=[]; for(var i=0;i<70;i++){ var x=Math.random()*W, y=Math.random()*H; pts.push({x:x,y:y,ox:x,oy:y,vx:0,vy:0,r:1.5+Math.random()*2.2,c:Math.random()<.18}); } }
+      size(); addEventListener('resize',size);
+      art.addEventListener('pointermove',function(e){var r=art.getBoundingClientRect(); pm.x=e.clientX-r.left; pm.y=e.clientY-r.top;});
+      art.addEventListener('pointerleave',function(){pm.x=pm.y=-999});
+      var vis=true; if('IntersectionObserver' in window) new IntersectionObserver(function(e){vis=e[0].isIntersecting}).observe(art);
+      (function loop(t){ requestAnimationFrame(loop); if(!vis) return; ctx.clearRect(0,0,W,H);
+        pts.forEach(function(p,i){ var dx=p.x-pm.x, dy=p.y-pm.y, d=Math.hypot(dx,dy);
+          if(d<90){ p.vx+=dx/d*1.6; p.vy+=dy/d*1.6; }
+          p.vx+=(p.ox+Math.sin(t/1400+i)*6-p.x)*.012; p.vy+=(p.oy+Math.cos(t/1600+i)*6-p.y)*.012; p.vx*=.86; p.vy*=.86; p.x+=p.vx; p.y+=p.vy;
+          ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,6.283); ctx.fillStyle=p.c?'#e87952':'#173d3655'; ctx.fill(); });
+        for(var i=0;i<pts.length;i++) for(var j=i+1;j<pts.length;j++){ var a=pts[i], b=pts[j], d=Math.hypot(a.x-b.x,a.y-b.y); if(d<55){ ctx.strokeStyle='rgba(23,61,54,'+(0.18*(1-d/55))+')'; ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke(); } }
+      })(0);
+    }
+
+    /* Targetes amb inclinació 3D */
+    if(fine && !reduce){
+      $$('#mapa .card, .member, .task-card, #valors .card').forEach(function(c){
+        c.classList.add('tilt'); var g=document.createElement('span'); g.className='glare'; c.appendChild(g);
+        c.addEventListener('mousemove',function(e){ var r=c.getBoundingClientRect(), x=(e.clientX-r.left)/r.width, y=(e.clientY-r.top)/r.height;
+          c.style.transform='perspective(900px) rotateX('+((.5-y)*7).toFixed(2)+'deg) rotateY('+((x-.5)*9).toFixed(2)+'deg) translateY(-4px)';
+          c.style.setProperty('--gx',(x*100)+'%'); c.style.setProperty('--gy',(y*100)+'%'); });
+        c.addEventListener('mouseleave',function(){c.style.transform=''});
+      });
+    }
+
+    /* Confeti */
+    var cf=$('#confetti'), cctx=cf.getContext('2d'), parts=[], running=false;
+    function confetti(x,y,n){ if(reduce) return; cf.width=innerWidth; cf.height=innerHeight; var cols=['#e87952','#173d36','#f3d985','#cfe3d6','#3f9b62'];
+      for(var i=0;i<n;i++){ var a=Math.random()*Math.PI*2, v=4+Math.random()*7; parts.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-5,w:5+Math.random()*6,h:3+Math.random()*4,rot:Math.random()*6,vr:(Math.random()-.5)*.4,c:cols[i%cols.length],life:110+Math.random()*40}); }
+      if(!running){ running=true; requestAnimationFrame(tick); } }
+    function tick(){ cctx.clearRect(0,0,cf.width,cf.height); parts=parts.filter(function(p){return p.life-->0 && p.y<cf.height+20});
+      parts.forEach(function(p){ p.vy+=.22; p.vx*=.99; p.x+=p.vx; p.y+=p.vy; p.rot+=p.vr; cctx.save(); cctx.translate(p.x,p.y); cctx.rotate(p.rot); cctx.fillStyle=p.c; cctx.globalAlpha=Math.min(1,p.life/40); cctx.fillRect(-p.w/2,-p.h/2,p.w,p.h); cctx.restore(); });
+      if(parts.length) requestAnimationFrame(tick); else { running=false; cctx.clearRect(0,0,cf.width,cf.height); } }
+
+    /* Qüestionari */
+    var Q=[
+      {q:'Quin concepte respon a la pregunta «com?», és a dir, com convertim les finalitats educatives en situacions d’aprenentatge?',o:['Educació','Pedagogia','Didàctica'],a:2,w:'La didàctica concreta el «com»: continguts, metodologies, recursos, espais, temps i avaluació. La pedagogia en dona el sentit («per què?»).'},
+      {q:'Segons Klaus Heinemann, d’on surten els valors de l’esport?',o:['Són una qualitat de l’esport en si mateix','Són judicis que hi atribueixen les persones i les institucions','Els fixa el reglament de cada esport'],a:1,w:'Per a Heinemann, l’esport no té valors en si mateix: són valoracions de qui el practica i de les institucions que el promouen. Per això cal educar-los de manera intencionada.'},
+      {q:'En l’aprenentatge cooperatiu, la idea «jo et necessito i tu em necessites» correspon a…',o:['La interdependència positiva','La responsabilitat individual','El processament grupal'],a:0,w:'És la interdependència positiva: l’èxit de cadascú depèn del grup. És un dels set elements essencials del model (Fernández-Río, 2014).'},
+      {q:'En la pedagogia del contracte, qui assumeix compromisos?',o:['Només l’alumnat','Només el docent','Totes les parts, també el docent'],a:2,w:'Un dels principis és el compromís recíproc: ningú no està per damunt de ningú i el docent també es compromet.'},
+      {q:'En l’aprenentatge basat en problemes, quin és el paper del docent?',o:['Explicar la solució abans de començar','Fer de tutor que formula preguntes no directives','Avaluar només amb un examen final'],a:1,w:'El tutor facilita l’aprenentatge: monitoritza el grup, formula preguntes no directives i qüestiona els arguments, sense donar la solució.'},
+      {q:'Quins són els tres objectius a llarg termini de l’Educació Esportiva (Siedentop)?',o:['Alumnat competent, culte i entusiasta','Guanyar, competir i rendir','Força, resistència i velocitat'],a:0,w:'L’Educació Esportiva vol alumnat competent (sap jugar), culte (entén valors, regles i tradicions) i entusiasta (protegeix i promou la cultura esportiva).'}
+    ];
+    var box=$('#quizbox'), qi=0, score=0;
+    function esc(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+    function render(){
+      if(qi>=Q.length){ var msg=score===Q.length?'Perfecte! Domines els continguts del web.':score>=4?'Molt bé! Repassa les explicacions de les que has fallat.':'Bon intent! Torna a llegir les seccions i prova-ho de nou.';
+        box.innerHTML='<div class="quiz-end"><div class="quiz-count">RESULTAT</div><div class="quiz-score">'+score+'/'+Q.length+'</div><h3>'+msg+'</h3><button class="btn next" type="button">Torna-ho a provar</button></div>';
+        $('.next',box).onclick=function(){qi=0;score=0;render();};
+        if(score===Q.length){ var r=box.getBoundingClientRect(); confetti(r.left+r.width/2,r.top+60,180); }
+        return; }
+      var it=Q[qi];
+      box.innerHTML='<div class="quiz-top"><span class="quiz-count">PREGUNTA '+(qi+1)+' DE '+Q.length+'</span><div class="quiz-bar"><i style="width:'+(qi/Q.length*100)+'%"></i></div></div><h3>'+esc(it.q)+'</h3><div class="opts">'+it.o.map(function(o,i){return '<button type="button" class="opt" data-i="'+i+'">'+esc(o)+'</button>'}).join('')+'</div><p class="why"></p>';
+      $$('.opt',box).forEach(function(b){ b.onclick=function(){
+        var i=+b.dataset.i, ok=i===it.a; if(ok) score++;
+        $$('.opt',box).forEach(function(x){ x.disabled=true; if(+x.dataset.i===it.a) x.classList.add('ok'); });
+        if(!ok) b.classList.add('ko'); else { var r=b.getBoundingClientRect(); confetti(r.left+r.width/2,r.top+r.height/2,40); }
+        var w=$('.why',box); w.innerHTML='<strong>'+(ok?'Correcte! ':'No ben bé. ')+'</strong>'+esc(it.w); w.classList.add('on');
+        var nb=document.createElement('button'); nb.type='button'; nb.className='btn next'; nb.textContent=qi<Q.length-1?'Següent pregunta →':'Veure el resultat'; nb.onclick=function(){qi++;render();}; box.appendChild(nb); nb.focus({preventScroll:true});
+      }; });
+    }
+    render();
+  })();
+  </script>
 </body>
 </html>
