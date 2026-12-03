@@ -72,6 +72,81 @@
     .eyebrow.flap{font-variant-numeric:tabular-nums}
     #confetti{position:fixed;inset:0;pointer-events:none;z-index:60}
     @media (prefers-reduced-motion:reduce){.js .reveal{opacity:1;transform:none;transition:none}.tilt,.mag,.btn{transition:none!important;transform:none!important}details[open]>.inside{animation:none}#progress{display:none}}
+  
+    /* ══ Card swap ════════════════════════════════════════════
+       Bencho (bencho.dev), «Card swap», llicència MIT segons
+       bencho.dev/licence; adaptat de React a JavaScript sense dependències.
+       A stack in depth; each card's slot arrives as
+       --t. Cards are the slab, a title row and a photo with a concentric
+       corner. No shadows: depth is the stack and a hairline edge.
+       Tokens de Bencho mapejats als del web: --fill-on → var(--ink),
+       --fill-slab → var(--white), font de la UI → la del body. --t no és
+       un token: és el slot de cada targeta i el posa el script. */
+    .team-swap{display:grid;grid-template-columns:360px 1fr;gap:34px;align-items:center;margin-bottom:24px}
+    .team-list ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+    .team-list li{display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:12px 16px;border:1px solid var(--line);border-radius:14px;background:var(--white);text-align:left;transition:border-color .3s,background .3s,transform .3s}
+    .team-list li span{font-size:.82rem;color:var(--muted)}
+    .team-list li.on{border-color:var(--coral);background:#fff6f2;transform:translateX(6px)}
+    .csw {
+      position: relative;
+      /* W i H del component: la mida del bloc */
+      width: 360px;
+      height: 350px;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .csw-stage {
+      position: absolute;
+      left: 30px;
+      bottom: 24px;
+      /* CW i CH: la mida d’una targeta */
+      width: 196px;
+      height: 246px;
+      /* flat, so paint order is the z-index: a card sent back goes behind
+         at once. The origin is the block's middle, where it was on .csw */
+      perspective: 1000px;
+      perspective-origin: 150px 95px;
+    }
+    /* a card is a photo in a thin slab frame, its corner concentric
+       with the photo's, and a solid label pill in the corner */
+    .csw-card {
+      position: absolute;
+      inset: 0;
+      padding: 3px;
+      border-radius: 20px;
+      background: var(--white);
+      color: var(--ink);
+      box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 12%, transparent);
+      transform: var(--t);
+      transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+      backface-visibility: hidden;
+    }
+    .csw-card[data-front] { cursor: grab; touch-action: none; }
+    .csw-card[data-front]:active { cursor: grabbing; }
+    .csw-card[data-front]:focus-visible { outline: 3px solid var(--coral); outline-offset: 3px; }
+    .csw-photo {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 17px;
+      pointer-events: none;
+    }
+    .csw-tag {
+      position: absolute;
+      left: 14px;
+      bottom: 14px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--white);
+      font-size: 13px;
+      font-weight: 500;
+      pointer-events: none;
+    }
+    @media(max-width:800px){.team-swap{grid-template-columns:1fr;justify-items:center}.team-list{width:100%}}
+    /* en pantalles estretes el bloc s'ajusta a l'amplada; les targetes hi caben (30 + 196 + 3 × 34 = 328 px) */
+    @media(max-width:420px){.csw{width:330px}}
+    @media (prefers-reduced-motion:reduce){.csw-card{transition:none}.team-list li{transition:none}}
   </style>
 </head>
 <body>
@@ -246,7 +321,7 @@
     <section class="tinted" id="fonts"><div class="wrap">
       <div class="section-head"><div><div class="eyebrow">Autoria, propòsit i transparència</div><h2 class="section-title">Qui som, per què i fonts</h2></div><p class="section-intro">Els continguts s’han sintetitzat a partir dels materials de curs i de les tasques compartides. Les interpretacions i propostes pràctiques es presenten com a material d’estudi.</p></div>
       <div class="mini-title">L’equip</div>
-      <div class="team"><article class="member"><img src="imatges/oscar-sanchez.jpg" alt="Retrat de Óscar Sánchez" width="118" height="118" loading="lazy"><h3>Óscar Sánchez</h3><p>2n CAFE · TecnoCampus</p></article><article class="member"><img src="imatges/nicolas-martinez.jpg" alt="Retrat de Nicolás Martínez" width="118" height="118" loading="lazy"><h3>Nicolás Martínez</h3><p>2n CAFE · TecnoCampus</p></article><article class="member"><img src="imatges/eloi-navajas.jpg" alt="Retrat de Eloi Navajas" width="118" height="118" loading="lazy"><h3>Eloi Navajas</h3><p>2n CAFE · TecnoCampus</p></article><article class="member"><img src="imatges/ferran-pozo.jpg" alt="Retrat de Ferran Pozo" width="118" height="118" loading="lazy"><h3>Ferran Pozo</h3><p>2n CAFE · TecnoCampus</p></article></div>
+      <div class="team-swap"><div class="csw" id="csw" role="group" aria-label="Fotos de l’equip: prem o arrossega la foto del davant per veure la següent"><div class="csw-stage"><div class="csw-card" data-id="0"><img class="csw-photo" src="imatges/oscar-sanchez.jpg" alt="" draggable="false"><div class="csw-tag">Óscar Sánchez</div></div><div class="csw-card" data-id="1"><img class="csw-photo" src="imatges/nicolas-martinez.jpg" alt="" draggable="false"><div class="csw-tag">Nicolás Martínez</div></div><div class="csw-card" data-id="2"><img class="csw-photo" src="imatges/eloi-navajas.jpg" alt="" draggable="false"><div class="csw-tag">Eloi Navajas</div></div><div class="csw-card" data-id="3"><img class="csw-photo" src="imatges/ferran-pozo.jpg" alt="" draggable="false"><div class="csw-tag">Ferran Pozo</div></div></div></div><div class="team-list"><p class="small">Prem la foto del davant, o arrossega-la i llança-la, i passarà al darrere. També pots fer servir les tecles Retorn o Espai.</p><ul><li data-id="0"><strong>Óscar Sánchez</strong><span>2n CAFE · TecnoCampus</span></li><li data-id="1"><strong>Nicolás Martínez</strong><span>2n CAFE · TecnoCampus</span></li><li data-id="2"><strong>Eloi Navajas</strong><span>2n CAFE · TecnoCampus</span></li><li data-id="3"><strong>Ferran Pozo</strong><span>2n CAFE · TecnoCampus</span></li></ul></div></div>
       <div class="about"><div class="about-box"><div class="eyebrow">Qui som i per què fem aquest web?</div><h3>Pedagogia esportiva per a estudiants de CAFE</h3><p>Som un equip compromès amb la pedagogia de l’activitat física i l’esport. Hem creat aquest espai per ajudar els estudiants de CAFE a convertir conceptes pedagògics en recursos i decisions útils per a la pràctica professional.</p><p>Hi trobaràs explicacions clares, exemples d’Educació Física i tasques aplicades per reflexionar sobre com ensenyem, com organitzem la classe i com afavorim la participació i l’aprenentatge de tothom.</p><p><strong>Col·laboradors i autors dels treballs:</strong> Óscar Sánchez, Nicolás Martínez, Eloi Navajas i Ferran Pozo. Joel Liza és coautor, amb l’Óscar Sánchez, dels treballs d’Educació Esportiva i Aventura, Aprenentatge-Servei, gamificació, pedagogia del contracte, autoconstrucció de materials, aprenentatge cooperatiu i ABP. Cada document indica la seva autoria.</p><p><strong>Base del recurs:</strong> materials i activitats de l’assignatura Pedagogia i principis didàctics de l’activitat física i l’esport, de CAFE a TecnoCampus, Mataró.</p><p><strong>Independència:</strong> recurs educatiu sense publicitat ni patrocinador comercial.</p><p class="small">Per contactar amb l’equip, utilitza els canals de comunicació acadèmics de TecnoCampus.</p></div>
       <div><div class="source-list">
         <article class="source"><strong>Conceptes d’educació, pedagogia i didàctica</strong><p>Presentació S3A: definicions, relacions i aplicació a l’EF; hi apareixen referències a Sarramona, Dewey, Freire, UNESCO, Friesen i Su, Ligozat, Klette i Almqvist, i Zabala.</p></article>
@@ -290,7 +365,7 @@
     top.addEventListener('click',function(){scrollTo({top:0,behavior:reduce?'auto':'smooth'})});
 
     /* Aparició en fer scroll */
-    var groups=['.grid','.split','.concept-flow','.task-grid','.work-grid','.team','.sources','.steps','.chips'];
+    var groups=['.grid','.split','.concept-flow','.task-grid','.work-grid','.team-swap','.sources','.steps','.chips'];
     var items=[];
     groups.forEach(function(g){ $$(g).forEach(function(box){ Array.prototype.forEach.call(box.children,function(el,i){ el.classList.add('reveal'); el.style.setProperty('--d',Math.min(i,6)*0.07+'s'); items.push(el); }); }); });
     $$('.section-head, .callout, section > .wrap > details, #quizbox').forEach(function(el){ if(!el.classList.contains('reveal')){el.classList.add('reveal'); items.push(el);} });
@@ -363,7 +438,7 @@
 
     /* Targetes amb inclinació 3D */
     if(fine && !reduce){
-      $$('#mapa .card, .member, .task-card, #valors .card').forEach(function(c){
+      $$('#mapa .card, .task-card, #valors .card').forEach(function(c){
         c.classList.add('tilt'); var g=document.createElement('span'); g.className='glare'; c.appendChild(g);
         c.addEventListener('mousemove',function(e){ var r=c.getBoundingClientRect(), x=(e.clientX-r.left)/r.width, y=(e.clientY-r.top)/r.height;
           c.style.transform='perspective(900px) rotateX('+((.5-y)*7).toFixed(2)+'deg) rotateY('+((x-.5)*9).toFixed(2)+'deg) translateY(-4px)';
@@ -380,6 +455,89 @@
     function tick(){ cctx.clearRect(0,0,cf.width,cf.height); parts=parts.filter(function(p){return p.life-->0 && p.y<cf.height+20});
       parts.forEach(function(p){ p.vy+=.22; p.vx*=.99; p.x+=p.vx; p.y+=p.vy; p.rot+=p.vr; cctx.save(); cctx.translate(p.x,p.y); cctx.rotate(p.rot); cctx.fillStyle=p.c; cctx.globalAlpha=Math.min(1,p.life/40); cctx.fillRect(-p.w/2,-p.h/2,p.w,p.h); cctx.restore(); });
       if(parts.length) requestAnimationFrame(tick); else { running=false; cctx.clearRect(0,0,cf.width,cf.height); } }
+
+    /* ══ Card swap ════════════════════════════════════════════
+       A stack of photo cards in depth, each a step further back and up
+       to the right, slanted. Press the front card, or drag and fling it,
+       and it goes straight to the back while the rest step forward.
+       With Auto on it also does that by itself every few seconds,
+       pausing while a pointer is on the stack.
+       ── A CARD IS ITS SLOT ──────────────────────────────────
+       The order is the only state: which card is in front, which is
+       behind it. A slot is a fixed transform, so moving a card is
+       changing its slot and letting the transition carry it — the card
+       sent back takes the back slot's paint order AT ONCE and travels
+       there behind the others. That needs the paint order to be the
+       z-index and not the depth, so the stage is flat (no preserve-3d)
+       and the perspective sits on the stage itself, aimed at the
+       block's middle as it was when it sat on .csw. */
+    (function(){
+      var root=$('#csw'); if(!root) return;
+      var STEP_X=34, STEP_Y=26, STEP_Z=70;
+      var cardsEl=$$('.csw-card',root), names=$$('.team-list li');
+      var ids=cardsEl.map(function(c){return c.dataset.id});
+      var els={}; cardsEl.forEach(function(c){els[c.dataset.id]=c});
+      /* off by default: a stack that reshuffles itself on a timer is a
+         thing that keeps moving while you are reading the page */
+      var AUTO=false, EVERY=4; /* seconds between swaps, when it is on */
+      var order=ids.slice();
+      var st={hover:false, drag:null};
+      function slot(k){ return 'translate3d('+(k*STEP_X)+'px, '+(-k*STEP_Y)+'px, '+(-k*STEP_Z)+'px) skewY(6deg)'; }
+      function paint(){
+        order.forEach(function(id,k){ var el=els[id];
+          el.style.zIndex=ids.length-k;
+          /* the slot is a variable the stylesheet turns into the
+             transform; the drag writes the transform itself, which
+             wins until it is cleared */
+          el.style.setProperty('--t',slot(k));
+          if(k===0){ el.setAttribute('data-front',''); el.tabIndex=0; el.setAttribute('role','button'); el.setAttribute('aria-label','Foto de '+el.textContent+'. Prem per passar a la següent'); }
+          else { el.removeAttribute('data-front'); el.tabIndex=-1; el.removeAttribute('role'); el.removeAttribute('aria-label'); }
+        });
+        names.forEach(function(li){ li.classList.toggle('on', li.dataset.id===order[0]); });
+      }
+      /* send the front card to the back: it takes the back slot now, from
+         wherever it is — the front slot, or where a drag left it */
+      /* every card goes back to its slot: no drag survives a swap, so a
+         card can never be left holding where a hand once put it */
+      function settle(){ Object.keys(els).forEach(function(k){ var el=els[k]; el.style.transition=''; el.style.transform=''; }); }
+      function swap(){ settle(); order=order.slice(1).concat(order[0]); paint(); }
+      /* ── the drag ────────────────────────────────────────────
+         Only the card that was grabbed moves, and the window hears the
+         gesture, so it cannot be lost off the edge of the block or picked
+         up by a card the pointer passes over. A real press takes over from
+         a scripted one. Past a little way the card is on a rubber band, so
+         a long drag cannot carry it out of the block. */
+      var unhook=function(){};
+      function grab(e){
+        var el=e.currentTarget, id=el.dataset.id, front=order[0]===id;
+        if(st.drag && e.isTrusted && !st.drag.real){ unhook(); st.drag=null; settle(); }
+        if(!front || st.drag || e.button!==0) return;
+        st.drag={id:id, real:e.isTrusted, pid:e.pointerId, x:e.clientX, y:e.clientY, dx:0, dy:0, t:performance.now()};
+        el.style.transition='none';
+        var rub=function(d){ return 160*Math.tanh(d/160); };
+        var mine=function(ev){ return !!st.drag && ev.pointerId===st.drag.pid && ev.isTrusted===st.drag.real; };
+        var mv=function(ev){ if(!mine(ev)) return; var d=st.drag; d.dx=ev.clientX-d.x; d.dy=ev.clientY-d.y;
+          var x=rub(d.dx), y=rub(d.dy);
+          el.style.transform=slot(0)+' translate('+x.toFixed(1)+'px, '+y.toFixed(1)+'px) rotate('+(x*0.05).toFixed(2)+'deg)'; };
+        var up=function(ev){ if(!mine(ev)) return; var d=st.drag; st.drag=null; unhook();
+          var far=Math.hypot(d.dx,d.dy), quick=far/Math.max(1,performance.now()-d.t)>0.6;
+          /* a press, or a drag far or quick enough: to the back */
+          if(ev.type!=='pointercancel' && (far<6 || far>70 || (quick && far>24))){ swap(); return; }
+          /* not far enough: it springs back into the front slot */
+          settle(); };
+        addEventListener('pointermove',mv); addEventListener('pointerup',up); addEventListener('pointercancel',up);
+        unhook=function(){ removeEventListener('pointermove',mv); removeEventListener('pointerup',up); removeEventListener('pointercancel',up); unhook=function(){}; };
+      }
+      cardsEl.forEach(function(el){
+        el.addEventListener('pointerdown',grab);
+        /* teclat (afegit per a aquesta web): Retorn o Espai a la targeta del davant */
+        el.addEventListener('keydown',function(e){ if(order[0]===el.dataset.id && (e.key==='Enter'||e.key===' ')){ e.preventDefault(); swap(); els[order[0]].focus({preventScroll:true}); } });
+      });
+      root.addEventListener('pointerenter',function(){st.hover=true}); root.addEventListener('pointerleave',function(){st.hover=false});
+      /* the timer: one swap every few seconds, unless a hand is on it */
+      if(AUTO) setInterval(function(){ if(!st.hover && !st.drag && !document.hidden) swap(); }, Math.max(1.5,EVERY)*1000);
+      paint();
+    })();
 
     /* Qüestionari */
     var Q=[
