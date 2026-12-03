@@ -33,8 +33,8 @@
     nav a.active{color:var(--ink);box-shadow:inset 0 -2px 0 var(--coral)}
     .js .reveal{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}
     .js .reveal.in{opacity:1;transform:none}
-    h1 .mag{display:inline-block;transition:transform .25s cubic-bezier(.2,.8,.2,1);will-change:transform}
-    h1 .w{display:inline-block;white-space:nowrap}
+    h1 .mag,.section-title .mag{display:inline-block;transition:transform .25s cubic-bezier(.2,.8,.2,1);will-change:transform}
+    h1 .w,.section-title .w{display:inline-block;white-space:nowrap}
     .hero-art canvas{position:absolute;inset:0;width:100%;height:100%;z-index:0}
     .tilt{transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s;transform-style:preserve-3d;will-change:transform;position:relative}
     .tilt .glare{position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .35s;background:radial-gradient(circle at var(--gx,50%) var(--gy,50%),#ffffff38,transparent 60%)}
@@ -66,8 +66,12 @@
     .quiz-score{font:700 3.4rem/1 Georgia,serif;color:var(--coral);margin:8px 0}
     @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
     @keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+    .btn{transition:transform .25s cubic-bezier(.2,.8,.2,1),background .2s,color .2s}
+    details[open]>.inside{animation:slide .4s cubic-bezier(.2,.8,.2,1)}
+    @keyframes slide{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+    .eyebrow.flap{font-variant-numeric:tabular-nums}
     #confetti{position:fixed;inset:0;pointer-events:none;z-index:60}
-    @media (prefers-reduced-motion:reduce){.js .reveal{opacity:1;transform:none;transition:none}.tilt,h1 .mag{transition:none!important;transform:none!important}#progress{display:none}}
+    @media (prefers-reduced-motion:reduce){.js .reveal{opacity:1;transform:none;transition:none}.tilt,.mag,.btn{transition:none!important;transform:none!important}details[open]>.inside{animation:none}#progress{display:none}}
   </style>
 </head>
 <body>
@@ -302,17 +306,40 @@
       el.textContent='0'; requestAnimationFrame(step); }
     if('IntersectionObserver' in window){ var io2=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){count(e.target);io2.unobserve(e.target);}})}); cnt.forEach(function(c){io2.observe(c)}); }
 
-    /* Lletres magnètiques al títol */
-    var h1=$('h1');
-    if(h1 && fine && !reduce){
-      var words=h1.textContent.trim().split(/\s+/);
-      h1.setAttribute('aria-label',h1.textContent.trim());
-      h1.innerHTML=words.map(function(w){return '<span class="w" aria-hidden="true">'+w.split('').map(function(ch){return '<span class="mag">'+ch+'</span>'}).join('')+'</span>'}).join(' ');
-      var mags=$$('.mag',h1), raf=0, mx=-1e4, my=-1e4;
-      function mag(){ raf=0; mags.forEach(function(m){ var r=m.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2, dx=cx-mx, dy=cy-my, d=Math.hypot(dx,dy), R=110;
-        if(d<R){ var f=(1-d/R)*16; m.style.transform='translate('+(dx/d*f).toFixed(1)+'px,'+(dy/d*f).toFixed(1)+'px) rotate('+(dx/d*f*.6).toFixed(1)+'deg)'; } else m.style.transform=''; }); }
-      h1.addEventListener('mousemove',function(e){mx=e.clientX;my=e.clientY; if(!raf) raf=requestAnimationFrame(mag);});
-      h1.addEventListener('mouseleave',function(){mx=my=-1e4; mags.forEach(function(m){m.style.transform=''});});
+    /* Lletres magnètiques als títols */
+    function magnetize(el,R,F){
+      var txt=el.textContent.trim(); el.setAttribute('aria-label',txt);
+      el.innerHTML=txt.split(/\s+/).map(function(w){return '<span class="w" aria-hidden="true">'+w.split('').map(function(ch){return '<span class="mag">'+ch+'</span>'}).join('')+'</span>'}).join(' ');
+      var mags=$$('.mag',el), raf=0, mx=-1e4, my=-1e4;
+      function run(){ raf=0; mags.forEach(function(m){ var r=m.getBoundingClientRect(), dx=r.left+r.width/2-mx, dy=r.top+r.height/2-my, d=Math.hypot(dx,dy)||1;
+        if(d<R){ var f=(1-d/R)*F; m.style.transform='translate('+(dx/d*f).toFixed(1)+'px,'+(dy/d*f).toFixed(1)+'px) rotate('+(dx/d*f*.6).toFixed(1)+'deg)'; } else if(m.style.transform) m.style.transform=''; }); }
+      el.addEventListener('mousemove',function(e){mx=e.clientX;my=e.clientY; if(!raf) raf=requestAnimationFrame(run);});
+      el.addEventListener('mouseleave',function(){mx=my=-1e4; mags.forEach(function(m){m.style.transform=''});});
+    }
+    if(fine && !reduce){
+      var h1=$('h1'); if(h1) magnetize(h1,110,16);
+      $$('.section-title').forEach(function(h){ magnetize(h,90,11); });
+    }
+
+    /* Botons magnètics */
+    if(fine && !reduce){
+      $$('.btn').forEach(function(bt){
+        bt.addEventListener('mousemove',function(e){ var r=bt.getBoundingClientRect(); var x=e.clientX-r.left-r.width/2, y=e.clientY-r.top-r.height/2; bt.style.transform='translate('+(x*.18).toFixed(1)+'px,'+(y*.28).toFixed(1)+'px)'; });
+        bt.addEventListener('mouseleave',function(){ bt.style.transform=''; });
+      });
+    }
+
+    /* Panell de lletres a les etiquetes de secció */
+    if(!reduce && 'IntersectionObserver' in window){
+      var CH='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789·';
+      function flap(el){ var final=el.textContent, n=final.length, t0=null, dur=650+n*12;
+        el.classList.add('flap');
+        function step(t){ if(!t0) t0=t; var k=(t-t0)/dur, out='';
+          for(var i=0;i<n;i++){ var c=final[i]; if(c===' '||k>i/n*0.8+0.2){ out+=c; } else out+=CH[(Math.random()*CH.length)|0]; }
+          el.textContent=out; if(k<1) requestAnimationFrame(step); else el.textContent=final; }
+        requestAnimationFrame(step); }
+      var io3=new IntersectionObserver(function(es){es.forEach(function(e){ if(e.isIntersecting){ flap(e.target); io3.unobserve(e.target);} })},{threshold:.6});
+      $$('.eyebrow').forEach(function(e){ e.setAttribute('aria-label',e.textContent); io3.observe(e); });
     }
 
     /* Núvol de punts a la il·lustració */
