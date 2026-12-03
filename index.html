@@ -33,7 +33,7 @@
     nav a.active{color:var(--ink);box-shadow:inset 0 -2px 0 var(--coral)}
     .js .reveal{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}
     .js .reveal.in{opacity:1;transform:none}
-    h1 .mag,.section-title .mag{display:inline-block;transition:transform .25s cubic-bezier(.2,.8,.2,1);will-change:transform}
+    h1 .mg,.section-title .mg{display:inline-block;transition:transform .25s cubic-bezier(.2,.8,.2,1);will-change:transform}
     h1 .w,.section-title .w{display:inline-block;white-space:nowrap}
     .hero-art canvas{position:absolute;inset:0;width:100%;height:100%;z-index:0}
     .tilt{transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s;transform-style:preserve-3d;will-change:transform;position:relative}
@@ -71,7 +71,7 @@
     @keyframes slide{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
     .eyebrow.flap{font-variant-numeric:tabular-nums}
     #confetti{position:fixed;inset:0;pointer-events:none;z-index:60}
-    @media (prefers-reduced-motion:reduce){.js .reveal{opacity:1;transform:none;transition:none}.tilt,.mag,.btn{transition:none!important;transform:none!important}details[open]>.inside{animation:none}#progress{display:none}}
+    @media (prefers-reduced-motion:reduce){.js .reveal{opacity:1;transform:none;transition:none}.tilt,.mg,.btn{transition:none!important;transform:none!important}details[open]>.inside{animation:none}#progress{display:none}}
   
     /* ══ Card swap ════════════════════════════════════════════
        Bencho (bencho.dev), «Card swap», llicència MIT segons
@@ -163,6 +163,155 @@
     /* en pantalles estretes el bloc s'ajusta a l'amplada; les targetes hi caben (30 + 196 + 3 × 34 = 328 px) */
     @media(max-width:420px){.csw{width:330px}}
     @media (prefers-reduced-motion:reduce){.csw-card{transition:none}.team-list li{transition:none}}
+  
+    /* ══ Magnetic select ════════════════════════════════════════
+       Bencho (bencho.dev), «Magnetic select», llicència MIT segons
+       bencho.dev/licence; adaptat de React + framer-motion a JavaScript
+       sense dependències (les molles es calculen a mà, amb els mateixos
+       números). Aquí tria un dels valors.
+       A cluster of chips that get out of the selected one's way.
+       TWO ELEMENTS, TWO TRANSFORMS. The chip is placed by left/top
+       and moved by Framer's transform; the skin inside it carries
+       the CSS hover. They cannot share an element: CSS `scale` and
+       `translate` are applied BEFORE `transform` rather than
+       folded into it, so a rule here and a spring there do not
+       average out, they fight every frame. So nothing in this file
+       may set or transition a transform on .mag-chip, and the
+       transitions below name their properties one at a time —
+       a `transition: all` would sweep the transform up with the
+       colours.
+       Tokens de Bencho mapejats als del web: --card i --fill-slab →
+       var(--white), --fill-on i --ink → var(--ink), --font-ui → la
+       lletra del body, --pane-edge → var(--line). */
+    .mag-wrap{display:grid;grid-template-columns:auto 1fr;gap:40px;align-items:center}
+    .mag-side{display:flex;flex-direction:column;align-items:center;gap:6px}
+    .mag-hint{max-width:250px;text-align:center!important;margin:0}
+    /* el bloc es dibuixa a 1,5× perquè les etiquetes es llegeixin; la
+       mida de maquetació és la del bloc ampliat (l'script la posa) */
+    .mag-size{position:relative}
+    .mag-size .mag{position:absolute;left:0;top:0;transform-origin:0 0;transform:scale(1.5)}
+    .mag-panel{position:relative}
+    .js .mag-pane[hidden]{display:none}
+    .mag-pane{animation:slide .45s cubic-bezier(.2,.8,.2,1)}
+    .mag-pane h3{font:1.6rem/1.2 Georgia,serif;margin:8px 0 10px}
+    .mag {
+      position: relative;
+      box-sizing: border-box;
+      font-family: inherit;
+    }
+    /* the chip is a POSITION and nothing else: no surface, no
+       corner, no colour. Everything you can see is the skin */
+    .mag-chip {
+      position: absolute;
+      padding: 0;
+      border: 0;
+      background: none;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .mag-chip:focus-visible{outline:none}
+    .mag-chip:focus-visible .mag-skin{box-shadow:0 0 0 2px var(--coral)}
+    .mag-skin {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      /* always round, and it is not a knob. A Corner control was
+         here and it earned its removal: at 0 the chips are squares
+         packed 4px apart on a hex lattice, which is a honeycomb
+         made of the one shape that does not tile it — every pair
+         that is not side by side meets corner to flat and the
+         even spacing stops looking even. The tilt gives it away
+         too: a rotated square sweeps a wider box than it occupies
+         and eats the clearance, where a rotated circle is a
+         circle and costs nothing. */
+      border-radius: 50%;
+      /* ── plain, until it is the one ─────────────────────────
+         An unchosen chip is a blank disc: the slab, which is white
+         on the light theme and the dark theme's own equivalent, so
+         it reads as an empty circle either way rather than as a
+         colour somebody chose. The picture belongs to the answer,
+         not to the options. */
+      background: var(--white);
+      box-shadow: inset 0 0 0 1px var(--line);
+      /* the pictures fill the chip, so they are what the corner
+         cuts — the skin is the only thing that knows it is round */
+      overflow: hidden;
+      /* ── the lean, and nothing else ──────────────────────────
+         One transform, doing one thing. It carried a hover swell
+         as well until that was removed — see the note below.
+         The 260ms is what makes a value changing every frame read
+         as damping rather than as tracking. Same curve and same
+         duration as the search field, because it is the same
+         gesture. */
+      transform: translate(var(--lx, 0px), var(--ly, 0px));
+      transition:
+        transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+        background-color 220ms ease,
+        color 220ms ease;
+    }
+    /* ── NOTHING ANSWERS A CURSOR ON ITS OWN ──────────────────
+       There was a swell here: hover a chip and that chip grew
+       4.5%. It is the ordinary thing to do and it is wrong for
+       this component twice over.
+       It is the only per-item response left, and it was the one
+       you could see — a 4.5% swell on a 44px disc reads louder
+       than the whole group leaning two to seven pixels, so the
+       cluster looked like it was answering one chip at a time
+       when the lean had already been made the group's.
+       And it cannot be made group-wide, which is the deeper
+       reason. A lean is a translation: apply it to every chip and
+       the spacing is untouched. A swell is a scale, and scaling a
+       cluster about its centre moves every chip away from every
+       other — 4.5% across a 45px pitch is two pixels of gap
+       opening on a cluster packed one pixel off touching. The
+       gaps have to stay equal, so the only honest answer is that
+       the hover does not resize anything at all.
+       What the cursor still gets is the tone: the chip under it
+       comes up a little, which is a change of ink rather than of
+       geometry and costs the packing nothing. */
+    .mag-chip:hover .mag-skin {
+      background: color-mix(in srgb, var(--ink) 12%, transparent);
+    }
+    /* ── the chosen one is the only one with a PICTURE ─────────
+       The others were drained to almost no saturation, which is a
+       photograph you can still see and therefore still read as
+       content — seven pictures, one of them brighter. Off
+       entirely, the cluster is a set of blank discs and one
+       answer, which is what a chooser is.
+       240ms either way, so a selection crossing the cluster is one
+       picture arriving as another leaves rather than a cut. */
+    .mag-skin .mag-mark {
+      opacity: 0;
+      transition: opacity 220ms ease;
+    }
+    .mag-chip[data-on] .mag-skin .mag-mark { opacity: 1; }
+    /* the selected one lifts too — it is a circle you can point
+       at like any other — but its surface is already the ink and
+       has nowhere to go, so only the scale answers */
+    .mag-chip[data-on]:hover .mag-skin {
+      background: var(--ink);
+      color: var(--white);
+    }
+    /* the picture IS the chip: it fills the skin and the skin's
+       own corner cuts it, so there is no second radius to keep in
+       agreement with the first */
+    .mag-mark {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    /* l'etiqueta (afegida per a aquesta web): els cercles d'aquí han de dir quin valor són */
+    .mag-label{position:relative;font:800 .72rem/1 system-ui,sans-serif;letter-spacing:.04em;color:var(--ink);transition:color 220ms ease}
+    .mag-chip[data-on] .mag-label{color:var(--white);text-shadow:0 1px 2px #173d3666}
+    @media (prefers-reduced-motion: reduce) {
+      .mag-skin { transition-duration: 160ms; }
+    }
+    @media(max-width:800px){.mag-wrap{grid-template-columns:1fr;justify-items:center;gap:18px}.mag-panel{width:100%}}
   </style>
 </head>
 <body>
@@ -281,15 +430,8 @@
 
     <section class="tinted" id="valors"><div class="wrap">
       <div class="section-head"><div><div class="eyebrow">05 · Educar a través del moviment</div><h2 class="section-title">Els valors a l’Educació Física</h2></div><p class="section-intro">El curs treballa diversos valors centrals per a l’etapa de secundària. Cadascun es pot concretar en conductes observables i en tasques dissenyades amb aquesta intenció.</p></div>
-      <div class="callout"><strong>Una advertència sociològica: l’esport no té valors en si mateix</strong>Per a Klaus Heinemann, els valors de l’esport no són una qualitat de l’esport, sinó judicis que hi atribueixen les persones que el practiquen —a partir dels efectes positius o negatius que en perceben o n’esperen— i les institucions que el promouen (clubs, gimnasos, escoles, l’Estat…). Aquests judicis varien segons la persona, el país i l’època, i no s’obtenen de manera passiva: requereixen temps i esforç. Per això, educar en valors exigeix dissenyar-ho intencionadament.</div>
-      <div class="split" style="margin-top:16px">
-        <article class="card"><span class="tag">V1 · Respecte</span><h3>El respecte</h3><p>Abasta cinc direccions: <strong>cap als companys</strong> (acceptar la diversitat i competir sanament), <strong>cap a un mateix</strong> (autoconeixement, salut i benestar), <strong>cap als adversaris</strong> (joc net, esportivitat i empatia), <strong>cap a l’entorn</strong> (cura del material i consciència ambiental) i <strong>cap al professorat i les normes</strong> (entendre-ne el sentit, comunicació assertiva i diàleg constructiu).</p></article>
-        <article class="card"><span class="tag">V2 · Cooperació</span><h3>La cooperació i el treball en equip</h3><p>Desenvolupa habilitats socials (comunicació efectiva, empatia), la valoració de la diversitat i la inclusió de tothom, la resolució de conflictes per mediació i negociació, i l’assumpció de rols (líder, coordinador, executor) amb rotació perquè tothom entengui la dinàmica de l’equip. Reforça la pertinença i la cohesió: el treball conjunt val més que l’esforç individual.</p></article>
-        <article class="card"><span class="tag">V3 · Esforç</span><h3>L’esforç i la superació personal</h3><p>Es concreta en acceptar reptes i persistir en la pràctica, conèixer les pròpies capacitats i fixar fites realistes però ambicioses, afrontar el fracàs aprenent de l’error amb feedback constructiu, i donar suport mutu dins del grup. L’objectiu és una mentalitat de creixement transferible a la vida acadèmica i personal.</p></article>
-        <article class="card"><span class="tag">V4 · Autonomia</span><h3>L’autonomia i la responsabilitat</h3><p>Implica autogestionar les activitats i triar-ne, gestionar el propi esforç i complir les normes, assumir un rol actiu i prendre la iniciativa dins de l’equip, autoavaluar-se i planificar el propi progrés, i responsabilitzar-se de la cura del cos i dels hàbits saludables.</p></article>
-        <article class="card"><span class="tag">V5 · Joc net</span><h3>El joc net i la justícia</h3><p>Competir de manera honesta i respectant les regles, però també respectar els companys i els adversaris en qualsevol situació. La justícia demana equitat (les mateixes normes per a tothom, sense favoritismes), inclusió (oportunitats reals de participar per a tothom) i una resolució imparcial dels conflictes, amb empatia i solucions constructives. El docent n’és el model, i el joc net també es pot avaluar i reconèixer: distincions d’esportivitat, certificats de joc net o reconeixement a la mediació.</p></article>
-        <article class="card"><span class="tag">V6 · Igualtat</span><h3>La igualtat i la inclusió</h3><p>Que tot l’alumnat tingui les mateixes oportunitats de participar i beneficiar-se de l’activitat física. Implica <strong>igualtat de gènere</strong> (que nois i noies participin i liderin per igual, i desafiar els estereotips), <strong>inclusió de la diversitat funcional</strong> (adaptar activitats i oferir suport personalitzat), <strong>diversitat cultural i social</strong> (activitats que creïn cohesió i respecte), un <strong>disseny inclusiu</strong> amb protocols contra la discriminació i el foment de l’autoestima amb reconeixement i retroalimentació positiva.</p></article>
-      </div>
+      <div class="mag-wrap"><div class="mag-side"><div class="mag-size"><div class="mag" role="radiogroup" aria-label="Tria un valor"><button type="button" class="mag-chip" role="radio" aria-checked="false" data-i="0" aria-label="Heinemann · l’esport no té valors en si mateix"><span class="mag-skin"><span class="mag-mark"></span><span class="mag-label">H</span></span></button><button type="button" class="mag-chip" role="radio" aria-checked="false" data-i="1" aria-label="V1 · El respecte"><span class="mag-skin"><span class="mag-mark"></span><span class="mag-label">V1</span></span></button><button type="button" class="mag-chip" role="radio" aria-checked="false" data-i="2" aria-label="V2 · La cooperació i el treball en equip"><span class="mag-skin"><span class="mag-mark"></span><span class="mag-label">V2</span></span></button><button type="button" class="mag-chip" role="radio" aria-checked="false" data-i="3" aria-label="V3 · L’esforç i la superació personal"><span class="mag-skin"><span class="mag-mark"></span><span class="mag-label">V3</span></span></button><button type="button" class="mag-chip" role="radio" aria-checked="false" data-i="4" aria-label="V4 · L’autonomia i la responsabilitat"><span class="mag-skin"><span class="mag-mark"></span><span class="mag-label">V4</span></span></button><button type="button" class="mag-chip" role="radio" aria-checked="false" data-i="5" aria-label="V5 · El joc net i la justícia"><span class="mag-skin"><span class="mag-mark"></span><span class="mag-label">V5</span></span></button><button type="button" class="mag-chip" role="radio" aria-checked="false" data-i="6" aria-label="V6 · La igualtat i la inclusió"><span class="mag-skin"><span class="mag-mark"></span><span class="mag-label">V6</span></span></button></div></div><p class="small mag-hint">Tria un cercle: al centre, el punt de partida; al voltant, els sis valors.</p></div><div class="mag-panel" aria-live="polite"><div class="mag-pane card" data-i="0"><span class="tag">Punt de partida</span><h3>Una advertència sociològica: l’esport no té valors en si mateix</h3><p>Per a Klaus Heinemann, els valors de l’esport no són una qualitat de l’esport, sinó judicis que hi atribueixen les persones que el practiquen —a partir dels efectes positius o negatius que en perceben o n’esperen— i les institucions que el promouen (clubs, gimnasos, escoles, l’Estat…). Aquests judicis varien segons la persona, el país i l’època, i no s’obtenen de manera passiva: requereixen temps i esforç. Per això, educar en valors exigeix dissenyar-ho intencionadament.</p></div><div class="mag-pane card" data-i="1"><span class="tag">V1 · Respecte</span><h3>El respecte</h3><p>Abasta cinc direccions: <strong>cap als companys</strong> (acceptar la diversitat i competir sanament), <strong>cap a un mateix</strong> (autoconeixement, salut i benestar), <strong>cap als adversaris</strong> (joc net, esportivitat i empatia), <strong>cap a l’entorn</strong> (cura del material i consciència ambiental) i <strong>cap al professorat i les normes</strong> (entendre-ne el sentit, comunicació assertiva i diàleg constructiu).</p></div><div class="mag-pane card" data-i="2"><span class="tag">V2 · Cooperació</span><h3>La cooperació i el treball en equip</h3><p>Desenvolupa habilitats socials (comunicació efectiva, empatia), la valoració de la diversitat i la inclusió de tothom, la resolució de conflictes per mediació i negociació, i l’assumpció de rols (líder, coordinador, executor) amb rotació perquè tothom entengui la dinàmica de l’equip. Reforça la pertinença i la cohesió: el treball conjunt val més que l’esforç individual.</p></div><div class="mag-pane card" data-i="3"><span class="tag">V3 · Esforç</span><h3>L’esforç i la superació personal</h3><p>Es concreta en acceptar reptes i persistir en la pràctica, conèixer les pròpies capacitats i fixar fites realistes però ambicioses, afrontar el fracàs aprenent de l’error amb feedback constructiu, i donar suport mutu dins del grup. L’objectiu és una mentalitat de creixement transferible a la vida acadèmica i personal.</p></div><div class="mag-pane card" data-i="4"><span class="tag">V4 · Autonomia</span><h3>L’autonomia i la responsabilitat</h3><p>Implica autogestionar les activitats i triar-ne, gestionar el propi esforç i complir les normes, assumir un rol actiu i prendre la iniciativa dins de l’equip, autoavaluar-se i planificar el propi progrés, i responsabilitzar-se de la cura del cos i dels hàbits saludables.</p></div><div class="mag-pane card" data-i="5"><span class="tag">V5 · Joc net</span><h3>El joc net i la justícia</h3><p>Competir de manera honesta i respectant les regles, però també respectar els companys i els adversaris en qualsevol situació. La justícia demana equitat (les mateixes normes per a tothom, sense favoritismes), inclusió (oportunitats reals de participar per a tothom) i una resolució imparcial dels conflictes, amb empatia i solucions constructives. El docent n’és el model, i el joc net també es pot avaluar i reconèixer: distincions d’esportivitat, certificats de joc net o reconeixement a la mediació.</p></div><div class="mag-pane card" data-i="6"><span class="tag">V6 · Igualtat</span><h3>La igualtat i la inclusió</h3><p>Que tot l’alumnat tingui les mateixes oportunitats de participar i beneficiar-se de l’activitat física. Implica <strong>igualtat de gènere</strong> (que nois i noies participin i liderin per igual, i desafiar els estereotips), <strong>inclusió de la diversitat funcional</strong> (adaptar activitats i oferir suport personalitzat), <strong>diversitat cultural i social</strong> (activitats que creïn cohesió i respecte), un <strong>disseny inclusiu</strong> amb protocols contra la discriminació i el foment de l’autoestima amb reconeixement i retroalimentació positiva.</p></div></div></div>
+      
       <p class="small">Les fitxes de sessió que hem dissenyat per a cada valor són a l’apartat <a href="#treballs">Treballs</a>, i dos exemples de projectes reals, a <a href="#projectes">Projectes amb valors</a>.</p>
     </div></section>
 
@@ -402,8 +544,8 @@
     /* Lletres magnètiques als títols */
     function magnetize(el,R,F){
       var txt=el.textContent.trim(); el.setAttribute('aria-label',txt);
-      el.innerHTML=txt.split(/\s+/).map(function(w){return '<span class="w" aria-hidden="true">'+w.split('').map(function(ch){return '<span class="mag">'+ch+'</span>'}).join('')+'</span>'}).join(' ');
-      var mags=$$('.mag',el), raf=0, mx=-1e4, my=-1e4;
+      el.innerHTML=txt.split(/\s+/).map(function(w){return '<span class="w" aria-hidden="true">'+w.split('').map(function(ch){return '<span class="mg">'+ch+'</span>'}).join('')+'</span>'}).join(' ');
+      var mags=$$('.mg',el), raf=0, mx=-1e4, my=-1e4;
       function run(){ raf=0; mags.forEach(function(m){ var r=m.getBoundingClientRect(), dx=r.left+r.width/2-mx, dy=r.top+r.height/2-my, d=Math.hypot(dx,dy)||1;
         if(d<R){ var f=(1-d/R)*F; m.style.transform='translate('+(dx/d*f).toFixed(1)+'px,'+(dy/d*f).toFixed(1)+'px) rotate('+(dx/d*f*.6).toFixed(1)+'deg)'; } else if(m.style.transform) m.style.transform=''; }); }
       el.addEventListener('mousemove',function(e){mx=e.clientX;my=e.clientY; if(!raf) raf=requestAnimationFrame(run);});
@@ -456,7 +598,7 @@
 
     /* Targetes amb inclinació 3D */
     if(fine && !reduce){
-      $$('#mapa .card, .task-card, #valors .card').forEach(function(c){
+      $$('#mapa .card, .task-card').forEach(function(c){
         c.classList.add('tilt'); var g=document.createElement('span'); g.className='glare'; c.appendChild(g);
         c.addEventListener('mousemove',function(e){ var r=c.getBoundingClientRect(), x=(e.clientX-r.left)/r.width, y=(e.clientY-r.top)/r.height;
           c.style.transform='perspective(900px) rotateX('+((.5-y)*7).toFixed(2)+'deg) rotateY('+((x-.5)*9).toFixed(2)+'deg) translateY(-4px)';
@@ -563,6 +705,173 @@
       /* a la baralla, triar un model de la llista el posa al davant abans de baixar a la fitxa */
       $$('.team-list li',r.parentNode).forEach(function(li){ li.addEventListener('click',function(){ api.show(li.dataset.id); }); });
     });
+
+    /* ══ Magnetic select ═══════════════════════════════════════
+       A cluster of options set close enough together to be in
+       each other's way, and a selection that behaves like a
+       magnet rather than a highlight: the one you press swells
+       and takes the ink, and the rest are shoved radially out of
+       its way — hardest next to it, barely at all at the edges.
+       THE POINT IS THE FIELD, NOT THE ITEM. A normal segmented
+       control moves an indicator and leaves the layout alone,
+       which is why selecting in one feels like bookkeeping. Here
+       the choice deforms its neighbourhood, so the answer to
+       "which one is selected" is legible from three feet away
+       with the shapes unreadable — it is the one everything else
+       is leaning away from.
+       Every number still falls out of ONE decision: how far the
+       selected chip grows. The room it needs is arithmetic from
+       that, the shove is that room plus an aura, the aura decays
+       with real distance, and the tilt is the aura's leftovers. */
+    (function(){
+      var mag=$('.mag[role=radiogroup]'); if(!mag) return;
+      var chips=$$('.mag-chip',mag), panes=$$('.mag-pane');
+      var still=reduce;
+      var clamp=function(v,lo,hi){return Math.min(hi,Math.max(lo,v))};
+      /* els colors de les cares, amb la paleta del web en lloc de la de
+         Bencho: un degradat radial «closest-side» de quatre parades */
+      var ORBS=[
+        'radial-gradient(circle closest-side, #173d36 0%, #24574d 34%, #4f8a78 68%, #9cc9b3 100%)',
+        'radial-gradient(circle closest-side, #e87952 0%, #ec8c69 34%, #f2b08f 68%, #f7d6c2 100%)',
+        'radial-gradient(circle closest-side, #2f7d63 0%, #3f9b78 34%, #79c3a0 68%, #c6ead6 100%)',
+        'radial-gradient(circle closest-side, #d9a21f 0%, #e3b443 34%, #edcd78 68%, #f6e6b2 100%)',
+        'radial-gradient(circle closest-side, #3d6fb0 0%, #5585c0 34%, #86aed6 68%, #c4d9ee 100%)',
+        'radial-gradient(circle closest-side, #b5513a 0%, #c86a50 34%, #e0987a 68%, #f2c9b4 100%)',
+        'radial-gradient(circle closest-side, #7a5bb0 0%, #8f73c0 34%, #b39dd6 68%, #ddd0ee 100%)'];
+      chips.forEach(function(c,i){ $('.mag-mark',c).style.background=ORBS[i]; });
+      var CHIP=44, H_PAD=26;
+      /* ── the packing ───────────────────────────────────────────
+         A hex lattice at a pitch of 45 against a 44 chip. THE
+         REGULARITY IS THE POINT: a field distorting an irregular
+         scatter is hard to read as anything but a different
+         scatter; the same field opening a hole in a honeycomb is
+         unmistakable. Seven is the closed hexagon — the centre and
+         a ring of six — and the first point is the centre. */
+      var pts=[[0,0],[45,0],[22.5,-39],[-22.5,-39],[-45,0],[-22.5,39],[22.5,39]];
+      /* the spacing the falloff is measured in: the lattice pitch,
+         so a chip one step away sits at far = 1 */
+      var PITCH=45;
+      /* how fast the aura falls off, in those steps: 2.8 with a
+         deeper cower keeps the tightest pair (two chips on the same
+         ray out of the magnet) from closing on the tight packing */
+      var SPREAD=2.8;
+      var pull=55, bounce=55, give=50;   /* els valors per defecte del component */
+      var p=clamp(pull,0,100)/100;
+      /* ── ONE decision, and the rest is arithmetic ────────────
+         GROW is the knob. ROOM is the space the swell physically
+         takes on every side — half the extra width, exactly — so
+         the neighbours are never merely *near* clear of it. AURA
+         is the push beyond what the geometry demands. */
+      var grow=1.16+0.22*p, room=CHIP*(grow-1)/2, aura=3+9*p, tilt=5*p;
+      /* the neighbours give up a little size as well as ground */
+      var cower=0.04+0.09*p;
+      var xs=pts.map(function(q){return q[0]}), ys=pts.map(function(q){return q[1]});
+      var minX=Math.min.apply(0,xs), minY=Math.min.apply(0,ys);
+      var W=Math.max.apply(0,xs)-minX+CHIP+H_PAD*2, H=Math.max.apply(0,ys)-minY+CHIP+H_PAD*2;
+      mag.style.width=W+'px'; mag.style.height=H+'px';
+      var sz=mag.parentNode; sz.style.width=(W*1.5)+'px'; sz.style.height=(H*1.5)+'px';
+      chips.forEach(function(c,i){ c.style.left=(pts[i][0]-minX+H_PAD)+'px'; c.style.top=(pts[i][1]-minY+H_PAD)+'px'; c.style.width=CHIP+'px'; c.style.height=CHIP+'px'; });
+      /* ── the springs ─────────────────────────────────────────
+         Bounce is a DAMPING RATIO, not a damping value: as a ratio
+         it means the same thing everywhere — 0.9 arrives and stops,
+         0.42 arrives and rings — and stiffness is then free to vary.
+         (framer-motion feia aquesta feina a l'original; aquí és una
+         integració semi-implícita per fotograma, amb el mateix
+         stiffness / damping / mass i el mateix retard.) */
+      var zeta=0.9-0.48*(clamp(bounce,0,100)/100);
+      function swing(k,mass){ return {k:k, c:2*Math.sqrt(k*mass)*zeta, m:mass}; }
+      var PROPS=['x','y','sx','sy','r'];
+      var state=chips.map(function(){ return {x:{v:0,s:0},y:{v:0,s:0},sx:{v:1,s:0},sy:{v:1,s:0},r:{v:0,s:0}}; });
+      var goals=chips.map(function(){ return null; });
+      var at=0, raf=0;
+      function field(){
+        return pts.map(function(q,i){
+          var a=pts[at], dx=q[0]-a[0], dy=q[1]-a[1], gap=Math.hypot(dx,dy), far=gap/PITCH;
+          /* the aura, spent. exp() rather than 1/d because an inverse
+             law is violent at the first neighbour and flat everywhere after */
+          var fall=i===at?0:Math.exp(-(far-1)/SPREAD);
+          /* ── THE PUSH DOES NOT DECAY, and that is the fix ──────
+             Constant, two chips on the same bearing move by the same
+             amount and their spacing is exactly what it was. Nothing
+             in the cluster ever compresses now; gaps only open. */
+          var push=i===at?0:room+aura;
+          /* ── AND THE DIRECTION IS THE BEARING ── */
+          var ux=gap?dx/gap:0, uy=gap?dy/gap:0;
+          var k=300+280*(1-Math.min(far,3)/4);
+          return {far:far,fall:fall,push:push,ux:ux,uy:uy,k:k};
+        });
+      }
+      function choose(i, focus){
+        at=i; var f=field(), now=performance.now();
+        chips.forEach(function(c,j){
+          var on=j===at, F=f[j];
+          if(on){ c.setAttribute('data-on',''); } else c.removeAttribute('data-on');
+          c.setAttribute('aria-checked',on?'true':'false'); c.tabIndex=on?0:-1;
+          /* ── and the far ones are LATE ── 22ms a step: stagger them
+             and the shove travels outward, which is the difference
+             between a layout change and a force. */
+          var wait=F.far*22;
+          goals[j]={
+            /* ── wide before it goes tall ── two springs at different
+               stiffnesses rather than one scale: X leads, Y follows a
+               beat behind, and the chip flattens out and rounds up */
+            x:{to:F.ux*F.push, sp:swing(F.k,0.9), at:now+wait},
+            y:{to:F.uy*F.push, sp:swing(F.k,0.9), at:now+wait},
+            sx:{to:on?grow:1-cower*F.fall, sp:swing(F.k*1.24,0.8), at:now+wait},
+            sy:{to:on?grow:1-cower*F.fall, sp:swing(F.k*0.86,0.95), at:now+wait},
+            /* shoved things tip, and only the sideways part of the shove tips them */
+            r:{to:F.ux*tilt*F.fall, sp:swing(F.k*0.8,1), at:now+wait}
+          };
+        });
+        panes.forEach(function(pn){ pn.hidden=+pn.dataset.i!==at; });
+        if(focus) chips[at].focus({preventScroll:true});
+        if(still){ chips.forEach(function(c,j){ PROPS.forEach(function(pr){ state[j][pr].v=goals[j][pr].to; state[j][pr].s=0; }); draw(c,j); }); return; }
+        if(!raf) raf=requestAnimationFrame(tick);
+      }
+      function draw(c,j){ var S=state[j]; c.style.transform='translate('+S.x.v.toFixed(2)+'px,'+S.y.v.toFixed(2)+'px) rotate('+S.r.v.toFixed(2)+'deg) scale('+S.sx.v.toFixed(4)+','+S.sy.v.toFixed(4)+')'; }
+      var last=0;
+      function tick(t){
+        var dt=Math.min(0.05,last?(t-last)/1000:1/60); last=t; var busy=false;
+        chips.forEach(function(c,j){ var G=goals[j]; if(!G) return;
+          PROPS.forEach(function(pr){ var g=G[pr], S=state[j][pr]; if(t<g.at){ busy=true; return; }
+            var steps=4, h=dt/steps;
+            for(var n=0;n<steps;n++){ var a=(-g.sp.k*(S.v-g.to)-g.sp.c*S.s)/g.sp.m; S.s+=a*h; S.v+=S.s*h; }
+            /* the loop parks itself the moment the value has settled */
+            if(Math.abs(S.v-g.to)<0.002 && Math.abs(S.s)<0.02){ S.v=g.to; S.s=0; } else busy=true; });
+          draw(c,j); });
+        if(busy) raf=requestAnimationFrame(tick); else { raf=0; last=0; }
+      }
+      chips.forEach(function(c,i){
+        c.addEventListener('click',function(){ if(i!==at) choose(i); });
+        /* teclat (afegit per a aquesta web): fletxes per moure's pel grup de ràdio */
+        c.addEventListener('keydown',function(e){ var d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key]; if(!d) return; e.preventDefault(); choose((at+d+chips.length)%chips.length,true); });
+      });
+      /* ── AND EACH ONE LEANS TOWARD THE CURSOR ───────────────
+         AND IT IS THE GROUP THAT LEANS, not the chip: every chip
+         moves by one shared vector, measured from ONE point, the
+         cluster's own centre. The magnitude RAMPS UP from the centre
+         rather than peaking there — zero at the centre, full at the
+         cluster's edge, easing out past it. Measured from the chips'
+         own resting geometry rather than from their rects. */
+      var FADE=44;
+      if(give && !still && fine){
+        var lraf=0, next={x:0,y:0}, skins=$$('.mag-skin',mag);
+        var publish=function(){ lraf=0; skins.forEach(function(s){ s.style.setProperty('--lx',next.x.toFixed(2)+'px'); s.style.setProperty('--ly',next.y.toFixed(2)+'px'); }); };
+        document.addEventListener('pointermove',function(e){
+          var b=mag.getBoundingClientRect(), k=b.width/(mag.offsetWidth||b.width)||1;
+          /* the block is drawn at a scale here, so client pixels are divided back into the component's own */
+          var mx=(e.clientX-b.left)/k, my=(e.clientY-b.top)/k, hx=W/2, hy=H/2, r=Math.hypot(W/2-H_PAD,H/2-H_PAD);
+          var dx=mx-hx, dy=my-hy, d=Math.hypot(dx,dy);
+          var rise=Math.min(1,d/r), away=d<=r?1:Math.max(0,1-(d-r)/FADE);
+          var drawn=rise*away*(2+(clamp(give,0,100)/100)*5);
+          next=drawn>0?{x:dx/(d||1)*drawn, y:dy/(d||1)*drawn}:{x:0,y:0};
+          if(!lraf) lraf=requestAnimationFrame(publish);
+        },{passive:true});
+      }
+      /* ── IT OPENS ON THE MIDDLE ONE ── the centre is the only
+         selection whose field is even. Nothing animates on mount. */
+      var keep=still; still=true; choose(0); still=keep;
+    })();
 
     /* Qüestionari */
     var Q=[
