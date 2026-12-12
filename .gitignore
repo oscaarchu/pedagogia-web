@@ -1,0 +1,13 @@
+# Secretos y claves: nunca al repo
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+.npmrc
+.netrc
+# Sistema
+.DS_Store
+Thumbs.db
+desktop.ini
